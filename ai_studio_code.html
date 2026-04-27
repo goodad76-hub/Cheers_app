@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 건배사 - 술자리 인싸 되기</title>
+    <style>
+        :root {
+            --primary-color: #f39c12;
+            --bg-color: #1a1a1a;
+            --card-bg: #2c3e50;
+            --text-color: #ffffff;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .category-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .category-btn {
+            background: #444;
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .category-btn.active {
+            background: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .toast-card {
+            background: var(--card-bg);
+            padding: 40px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .toast-card:active {
+            transform: scale(0.98);
+        }
+
+        .toast-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .toast-content {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            word-break: keep-all;
+        }
+
+        .main-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+            margin-bottom: 10px;
+        }
+
+        .copy-btn {
+            background: transparent;
+            color: #aaa;
+            border: 1px solid #444;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍻 건배사 마스터</h1>
+
+    <div class="category-container" id="categoryBox">
+        <button class="category-btn active" onclick="filterCategory('전체')">전체</button>
+        <button class="category-btn" onclick="filterCategory('회식')">회식</button>
+        <button class="category-btn" onclick="filterCategory('우정')">우정/친구</button>
+        <button class="category-btn" onclick="filterCategory('위트')">위트/유머</button>
+        <button class="category-btn" onclick="filterCategory('건강')">건강/행복</button>
+    </div>
+
+    <div class="toast-card" id="toastCard">
+        <div class="toast-title" id="toastTitle">준비완료!</div>
+        <div class="toast-content" id="toastContent">아래 버튼을 눌러 건배사를 추천받으세요.</div>
+    </div>
+
+    <button class="main-btn" onclick="getRandomToast()">새로운 건배사 추천!</button>
+    <button class="copy-btn" onclick="copyToast()">텍스트 복사하기</button>
+</div>
+
+<script>
+    // 인터넷에서 수집한 최신/인기 건배사 데이터
+    const toastData = [
+        { cat: '회식', title: '청바지', content: '청춘은 바로 지금부터!' },
+        { cat: '회식', title: '오징어', content: '오래도록 징그럽게 어울리자!' },
+        { cat: '회식', title: '마숑드숑', content: '마시고 죽자! (불어 느낌의 유머)' },
+        { cat: '회식', title: '이사나갈', content: '이상은 높게, 사랑은 깊게, 나눔은 넓게, 갈증은 시원하게!' },
+        { cat: '회식', title: '미사일', content: '미래를 위해, 사랑을 위해, 일을 위해!' },
+        { cat: '우정', title: '변사또', content: '변치말고 사랑하고 또 만나자!' },
+        { cat: '우정', title: '우거지', content: '우리는 거침없이 지원한다!' },
+        { cat: '우정', title: '재건축', content: '재미있고 건강하게 축복하며 살자!' },
+        { cat: '우정', title: '이기자', content: '이런 기회 자주 만들자!' },
+        { cat: '위트', title: '항아리', content: '항상 아름다운 리(이) 자리를 위하여!' },
+        { cat: '위트', title: '너나잘해', content: '너와 나의 잘나가는 새해를 위해!' },
+        { cat: '위트', title: '해당화', content: '해 가 갈수록 당당하고 화려하게!' },
+        { cat: '건강', title: '9988', content: '99세까지 팔팔하게 살자!' },
+        { cat: '건강', title: '뚝배기', content: '뚝심있게, 배짱있게, 기운차게!' },
+        { cat: '건강', title: '단무지', content: '단순 무식하게 지치지 말자!' },
+        { cat: '위트', title: '지화자', content: '지금부터 화합하자!' },
+        { cat: '회식', title: '개나리', content: '개인과 나라의 이익을 위하여!' }
+    ];
+
+    let currentCategory = '전체';
+    let filteredList = [...toastData];
+
+    function filterCategory(cat) {
+        currentCategory = cat;
+        
+        // 버튼 스타일 변경
+        const btns = document.querySelectorAll('.category-btn');
+        btns.forEach(btn => {
+            btn.classList.remove('active');
+            if(btn.innerText === cat) btn.classList.add('active');
+        });
+
+        // 데이터 필터링
+        if (cat === '전체') {
+            filteredList = [...toastData];
+        } else {
+            filteredList = toastData.filter(item => item.cat === cat);
+        }
+        getRandomToast();
+    }
+
+    function getRandomToast() {
+        const randomIndex = Math.floor(Math.random() * filteredList.length);
+        const selected = filteredList[randomIndex];
+        
+        document.getElementById('toastTitle').innerText = selected.title;
+        document.getElementById('toastContent').innerText = selected.content;
+    }
+
+    function copyToast() {
+        const title = document.getElementById('toastTitle').innerText;
+        const content = document.getElementById('toastContent').innerText;
+        const text = `${title}! (${content})`;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            alert('복사되었습니다! 단톡방에 공유해보세요.');
+        });
+    }
+
+    // 초기 실행
+    window.onload = getRandomToast;
+</script>
+
+</body>
+</html>
